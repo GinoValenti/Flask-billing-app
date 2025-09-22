@@ -8,7 +8,6 @@ aplicacion = Flask(__name__)
 aplicacion.config.from_object(Config)
 bd.init_app(aplicacion)
 
-# ---------- Protecciones ----------
 @aplicacion.before_request
 def requerir_sesion():
     libres = ("vista_acceso", "vista_registro", "static")
@@ -21,14 +20,13 @@ def cargar_en_contexto():
     identificador = session.get("uid")
     g.usuario_activo = Usuario.query.get(identificador) if identificador else None
 
-# ---------- CLI ----------
+
 @aplicacion.cli.command("inicializar")
 def comando_inicializar():
     with aplicacion.app_context():
         bd.create_all()
         print("Estructura creada.")
 
-# ---------- Inicio ----------
 @aplicacion.get("/")
 def portada():
     if session.get("uid"):
@@ -41,7 +39,6 @@ def portada():
                                total_fac=total_fac, suma_total=suma_total)
     return redirect(url_for("vista_acceso"))
 
-# ---------- Autenticación ----------
 @aplicacion.route("/registro", methods=["GET", "POST"])
 def vista_registro():
     if request.method == "POST":
@@ -88,7 +85,6 @@ def cerrar_sesion():
     flash("Sesión finalizada.", "info")
     return redirect(url_for("vista_acceso"))
 
-# ---------- Clientes ----------
 @aplicacion.get("/clientes")
 def clientes_tabla():
     listado = Cliente.query.order_by(Cliente.id_cliente.desc()).all()
@@ -138,7 +134,7 @@ def clientes_eliminar(pk):
         flash("No se pudo eliminar. Verificá si tiene facturas.", "warning")
     return redirect(url_for("clientes_tabla"))
 
-# ---------- Productos ----------
+
 @aplicacion.get("/productos")
 def productos_tabla():
     listado = Producto.query.order_by(Producto.id_producto.desc()).all()
@@ -183,7 +179,7 @@ def productos_eliminar(pk):
     flash("Producto eliminado.", "info")
     return redirect(url_for("productos_tabla"))
 
-# ---------- Facturas ----------
+
 @aplicacion.get("/facturas")
 def facturas_tabla():
     listado = Factura.query.order_by(Factura.id_factura.desc()).all()
