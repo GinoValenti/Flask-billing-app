@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <h3 class="card-title">Facturas</h3>
+    <a href="{{ url_for('facturas_crear') }}" class="btn btn-primary">Nueva</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped">
+      <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for f in registros %}
+        <tr>
+          <td>{{ f.id_factura }}</td>
+          <td>{{ f.cliente.nombre }}</td>
+          <td>{{ f.fecha.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>${{ '%.2f'|format(f.total) }}</td>
+        </tr>
+        {% else %}<tr><td colspan="4" class="text-center text-muted">No hay facturas.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

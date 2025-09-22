@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <h3 class="card-title">Clientes</h3>
+    <a href="{{ url_for('clientes_alta') }}" class="btn btn-primary">Nuevo</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped">
+      <thead><tr><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Email</th><th style="width:150px"></th></tr></thead>
+      <tbody>
+        {% for c in registros %}
+        <tr>
+          <td>{{ c.nombre }}</td><td>{{ c.direccion or '-' }}</td><td>{{ c.telefono or '-' }}</td><td>{{ c.email or '-' }}</td>
+          <td class="text-right">
+            <a href="{{ url_for('clientes_editar', pk=c.id_cliente) }}" class="btn btn-sm btn-warning">Editar</a>
+            <form action="{{ url_for('clientes_eliminar', pk=c.id_cliente) }}" method="post" style="display:inline" onsubmit="return confirm('¿Eliminar el cliente?')">
+              <button class="btn btn-sm btn-danger">Borrar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="5" class="text-center text-muted">No hay clientes.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

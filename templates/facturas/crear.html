@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Nueva Factura</h3></div>
+  <form method="post" class="card-body">
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label>Cliente</label>
+        <select name="id_cliente" class="form-control" required>
+          <option value="">Seleccionar...</option>
+          {% for c in clientes %}
+          <option value="{{ c.id_cliente }}">{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <hr>
+    <h5>Ítems</h5>
+    <div id="zona_items">
+      <div class="form-row align-items-end item mb-2">
+        <div class="form-group col-md-6">
+          <label>Producto</label>
+          <select name="id_producto" class="form-control">
+            <option value="">Elegir...</option>
+            {% for p in productos %}
+            <option value="{{ p.id_producto }}">{{ p.descripcion }} - ${{ '%.2f'|format(p.precio) }} (Stock: {{ p.stock }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group col-md-3">
+          <label>Cantidad</label>
+          <input name="cantidad" type="number" class="form-control" min="1" value="1">
+        </div>
+        <div class="form-group col-md-3">
+          <button type="button" class="btn btn-outline-danger btn-block quitar">Quitar</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary" id="agregar">Agregar ítem</button>
+    <hr>
+    <button class="btn btn-primary">Emitir</button>
+    <a href="{{ url_for('facturas_tabla') }}" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const contenedor = document.getElementById('zona_items');
+  document.getElementById('agregar').addEventListener('click', () => {
+    const base = contenedor.querySelector('.item');
+    const clon = base.cloneNode(true);
+    clon.querySelector('select[name="id_producto"]').selectedIndex = 0;
+    clon.querySelector('input[name="cantidad"]').value = 1;
+    contenedor.appendChild(clon);
+  });
+  contenedor.addEventListener('click', (e) => {
+    if(e.target.classList.contains('quitar')){
+      const items = contenedor.querySelectorAll('.item');
+      if(items.length > 1) e.target.closest('.item').remove();
+    }
+  });
+  document.querySelector('form').addEventListener('submit', () => {
+    contenedor.querySelectorAll('select[name="id_producto"]').forEach(el => el.setAttribute('name', 'id_producto'));
+    contenedor.querySelectorAll('input[name="cantidad"]').forEach(el => el.setAttribute('name', 'cantidad'));
+  });
+</script>
+{% endblock %}
